@@ -24,7 +24,7 @@ running game.
 1. Double-click `color_splash.apworld`, or copy it into Archipelago's `custom_worlds` folder. Then restart the
    Archipelago Launcher.
 2. In the Launcher, open **Options Creator** (or **Generate Template Options**) to make a YAML. Put it in
-   Archipelago's `Players` folder. Examples are in [`examples/`](examples).
+   Archipelago's `Players` folder. Examples are in [`examples/`](Paper-Mario-Color-Splash-Archipelago/examples).
 3. The first time you open a patch, the client asks for `Cemu.exe` and your `.wua` file. It remembers both in
    `host.yaml` under `color_splash_options`.
 
@@ -40,8 +40,8 @@ The game has only one save slot, so the client keeps one save per seed and swaps
 starts without a save: just start a new game. Your own save is put away in `ColorSplashSaves` in Cemu's folder, and
 `/normalsave` puts it back.
 
-The full guide is [`color_splash/docs/setup_en.md`](color_splash/docs/setup_en.md). The game page is
-[`color_splash/docs/en_Paper Mario Color Splash.md`](color_splash/docs/en_Paper%20Mario%20Color%20Splash.md).
+The full guide is [`color_splash/docs/setup_en.md`](Paper-Mario-Color-Splash-Archipelago/color_splash/docs/setup_en.md). The game page is
+[`color_splash/docs/en_Paper Mario Color Splash.md`](Paper-Mario-Color-Splash-Archipelago/color_splash/docs/en_Paper%20Mario%20Color%20Splash.md).
 
 ## What is randomized
 
