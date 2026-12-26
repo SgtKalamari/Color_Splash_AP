@@ -85,7 +85,6 @@ adds a Tracker page to the client.
 | `/normalsave` | put your own save back |
 | `/thing <name>` | another copy of a Thing card you have received |
 | `/card <name>` | get a battle card, for a story fight whose card the shuffle moved |
-| `/flag`, `/setflag`, `/spin`, `/slots` | debugging tools (story flags, Battle Spin, card slots) |
 
 ## Known issues
 
@@ -112,8 +111,6 @@ adds a Tracker page to the client.
   the pack.
 - **The client** (`client.py`, `memory.py`) reads and writes the running game's memory through a small mailbox in
   the patch. It sends checks, delivers items, sells hints and keeps one save per seed.
-- **`tools/patch/`** rebuilds `patch_template.asm` from its source, `cave.py`. You only need this to change the
-  game-side code. See [`tools/patch/README.md`](tools/patch/README.md).
 
 ## AI disclaimer
 
