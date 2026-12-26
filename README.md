@@ -130,8 +130,11 @@ patch output and the client's save handling.
 ## AI disclaimer
 
 The Color Splash Archipelago is not vibe-coded.
+
 The Color Splash Archipelago does not contain AI-generated or -altered art.
+
 No code in the Color Splash Archipelago or connected projects has been entirely or partially written by AI. This includes the apworld implementation, and the base patch for making the game randomizable in the first place.
+
 No conversations with LLMs have been used in the making of the Color Splash Archipelago or connected projects. AI has not been used to analyze code, suggest improvements, or fix bugs.
 
 ## Credits and legal
