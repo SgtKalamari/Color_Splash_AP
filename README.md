@@ -115,18 +115,6 @@ adds a Tracker page to the client.
 - **`tools/patch/`** rebuilds `patch_template.asm` from its source, `cave.py`. You only need this to change the
   game-side code. See [`Paper-Mario-Color-Splash-Archipelago/tools/patch/README.md`](Paper-Mario-Color-Splash-Archipelago/tools/patch/README.md).
 
-## Development
-
-```sh
-# from an Archipelago source checkout (0.6.4+)
-cp -r color_splash worlds/color_splash
-python -m pytest worlds/color_splash test/general
-python build_apworld.py          # writes color_splash.apworld
-```
-
-The tests cover generation with every option, the logic (the game can be finished in every seed), the hint shop, the
-patch output and the client's save handling.
-
 ## AI disclaimer
 
 The Color Splash Archipelago is not vibe-coded.
