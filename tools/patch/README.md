@@ -1,6 +1,6 @@
 # Patch builder
 
-`color_splash/patch_template.asm` is generated. Change the game-side code here, not in the `.asm`.
+`color_splash/patch_template.asm` is generated. Game-side code are made here. Not in the `.asm`.
 
 - `cave.py`: the PowerPC code (hooks, mailbox, cutscene skip, item delivery, hints...), written as assembly lines and
   assembled with Keystone. `MB` lists the mailbox fields the client uses.
