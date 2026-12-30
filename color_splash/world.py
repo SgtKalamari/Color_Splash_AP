@@ -267,6 +267,13 @@ class ColorSplashWorld(World):
         abilities = tuple(sorted(i for i in items if i in data.ABILITIES))
         if abilities and name in data.PROVEN_ABILITIES:
             abilities = data.PROVEN_ABILITIES[name]
+        if name in data.PROVEN_REPORTS:  # done in play with only these: anything more is not needed
+            had_abilities, had_things, *had_levels = data.PROVEN_REPORTS[name]
+            if had_abilities is not None:
+                abilities = tuple(a for a in abilities if a in had_abilities)
+            things = tuple(t for t in things if t in had_things)
+            if had_levels:
+                areas = [data.LEVELS[lv] for lv in sorted(levels) if lv in had_levels[0]]
         maybe = self.glitches_item_name
         if name in data.SPOTS and getattr(self.multiworld, "generation_is_fake", False):
             # Painting a spot takes Paint. A few spots are also out of reach without another ability or a Thing. Which

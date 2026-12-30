@@ -244,6 +244,12 @@ MORE_REQUIRES = {
     _T("TURNIP"): ([], SQUAD_NEED["Yellow"]),
     _S("Green"): ([], SQUAD_NEED["Red"] + ["B3"]),  # and something from Dark Bloo Inn for the caged Yoshis
     _P("V3", "V4"): (["WASHER"], []),  # the Washing Machine stops the vortex
+    # 0.9.22: the harbour Toad's Magnifying Glass in Port Prisma comes with Huey's hint about the tiny pipe in Sacred
+    # Forest (TN_PortArea's loupe scripts, as_navigator_hint_G), not from the start as the tracker showed
+    _T("LOUPE"): ([], ["G2"]),
+    # 0.9.29, from a player: Port Prisma's Paint Star to Indigo Underground needs the bridge Toad, who waits at the gate
+    # of The Crimson Tower (RB_TowerGate_BridgeKinopio, GF_EXT_RB_BridgeKinopio_MoveTown)
+    _P("TN", "B1"): ([], ["RB"]),
 }
 for _name, (_things, _levels) in MORE_REQUIRES.items():
     _old = REQUIRES.get(_name, ([], []))
@@ -277,14 +283,15 @@ _BB, _OB = ["BB"], ["OB"]
 SQUADS = {
     "Violet": [("Captain", ["R1"]), ("Toad 1", ["Y1"]), ("Toad 2", ["Y2"]), ("Toad 3", ["B2"])],
     "Green": [("Captain", ["B1"])] + [(f"Toad {i}", ["B1"]) for i in range(1, 7)],
-    "Yellow": [("Captain", ["G2"]), ("Toad 1", ["V1"]), ("Toad 2", ["YB"]), ("Toad 3", None), ("Toad 4", None),
+    "Yellow": [("Captain", ["G2"]), ("Toad 1", ["V1"]), ("Toad 2", ["YB"]), ("Toad 3", ["YB"], False), ("Toad 4", ["YB"], False),
                ("Toad 5", ["Y4"])] + [(f"Toad {i}", ["V2"]) for i in range(6, 11)] + [("Toad 11", ["R3"])],
-    "Blue": [("Captain", ["O2"]), ("Toad 1", None)] + [(f"Toad {i}", _BB) for i in range(2, 11)]
+    "Blue": [("Captain", ["O2"]), ("Toad 1", ["V2"], False)] + [(f"Toad {i}", _BB) for i in range(2, 11)]
             + [("Toads 11 to 16", _BB)] + [(f"Toad {i}", _BB) for i in range(17, 22)]
             + [("Toad 22", ["V4"]), ("Toad 23", ["O4"])],
     "Red": [("Captain", ["GB"]), ("Toad 1", _OB), ("Toad 2", _OB), ("Toads 3 to 32", _OB)]
-           + [(f"Toad {i}", _OB) for i in range(33, 37)] + [(f"Toad {i}", None) for i in range(37, 44)]
-           + [("Toad 44", ["R4"]), ("Toad 45", ["R4"])] + [(f"Toad {i}", None) for i in range(46, 50)],
+           + [(f"Toad {i}", _OB) for i in range(33, 37)] + [(f"Toad {i}", _OB, False) for i in range(37, 43)]
+           + [("Toad 43", ["R3"], False), ("Toad 44", ["R4"]), ("Toad 45", ["R4"]), ("Toad 46", ["G3"], False),
+              ("Toad 47", ["G4"], False), ("Toad 48", ["G4"], False), ("Toad 49", ["G2"], False)],
 }
 SQUAD_LEVELS = {
     "Yellow": ["G2", "V1", "YB", "Y4", "V2", "R3", "B4", "G4", "RB"], "Blue": ["O2", "BB", "V4", "O4", "V2"],
@@ -293,8 +300,11 @@ SQUAD_LEVELS = {
 RESCUE_BASE = 792  # GS_RescueTeamParam_Start: 16 bytes per squad, two bits per entry
 TOADS = {}  # location name -> (squad index, entry index, levels, confirmed)
 for _i, (_squad, _members) in enumerate(SQUADS.items()):
-    for _k, (_name, _levels) in enumerate(_members):
-        TOADS[f"{_squad} Rescue Squad - {_name}"] = (_i, _k, _levels or SQUAD_LEVELS[_squad], _levels is not None)
+    # (name, levels) as seen in the game data; (name, levels, False): where the Super Mario Wiki lists the member, not
+    # checked in the game data, so such a Toad never holds anything required (0.9.22, before: every level of the squad)
+    for _k, (_name, _levels, *_sure) in enumerate(_members):
+        TOADS[f"{_squad} Rescue Squad - {_name}"] = (_i, _k, _levels or SQUAD_LEVELS[_squad],
+                                                     _levels is not None and (_sure or [True])[0])
 
 # First visits need no ability. They only exist with the ability lock.
 VISIT_FLAGS = dict(zip("TN R1 R2 R3 R4 RB B1 B2 B3 B4 BB Y1 Y2 Y3 Y4 YB O1 O2 O3 O4 OB G1 G2 G3 G4 GB V1 V2 V3 V4 VB".split(),
@@ -356,6 +366,61 @@ def free_checks(reached: set[str], ability_lock: bool, key_items: bool = False) 
                   and name not in STAR_NEEDS)
     return count
 
+
+# 0.9.22: checks done in play with these abilities and Things (logs/ColorSplash_logic_reports.txt from a player's
+# two seeds with the ability lock). What a check asks for is cut down to what the player had then: anything the
+# logic wanted beyond that is proven not needed. Only abilities and Things: which roads were open is not in the reports.
+# Third part, from 0.9.23 reports on: the levels the open roads reached, so a level the logic asked for beyond those is
+# proven not needed too. None in place of the abilities: the seed had no ability lock, so they prove nothing.
+PROVEN_REPORTS = {
+    'Bloo Bay Beach - Paint Star to Sunglow Ridge': (('Jump', 'Hammer', 'Paint', 'Cutout'), ('Bone', 'Charcoal Grill', 'Hair Dryer', 'Plunger')),  # 2026-12-27 18:24
+    'Blue Rescue Squad - Toad 10': (('Jump', 'Hammer', 'Paint', 'Cutout'), ('Basin', 'Bone', 'Charcoal Grill', 'Claw Hammer', 'Cork', 'Fan', 'Hair Dryer', 'Ice Pick', 'Lemon', 'Megaphone', 'Piggy Bank', 'Plunger', 'Recorder', 'Turnip', 'Washing Machine')),  # 2026-12-27 22:05
+    'Blue Rescue Squad - Toad 17': (('Jump', 'Hammer', 'Paint', 'Cutout'), ('Basin', 'Bone', 'Charcoal Grill', 'Claw Hammer', 'Cork', 'Fan', 'Hair Dryer', 'Ice Pick', 'Lemon', 'Megaphone', 'Piggy Bank', 'Plunger', 'Recorder', 'Salt and Pepper', 'Turnip', 'Washing Machine')),  # 2026-12-27 22:05
+    'Blue Rescue Squad - Toad 18': (('Jump', 'Hammer', 'Paint', 'Cutout'), ('Basin', 'Bone', 'Charcoal Grill', 'Claw Hammer', 'Cork', 'Fan', 'Hair Dryer', 'Ice Pick', 'Lemon', 'Megaphone', 'Piggy Bank', 'Plunger', 'Recorder', 'Turnip', 'Washing Machine')),  # 2026-12-27 21:58
+    'Blue Rescue Squad - Toad 19': (('Jump', 'Hammer', 'Paint', 'Cutout'), ('Basin', 'Bone', 'Charcoal Grill', 'Claw Hammer', 'Cork', 'Fan', 'Hair Dryer', 'Ice Pick', 'Lemon', 'Megaphone', 'Piggy Bank', 'Plunger', 'Turnip', 'Washing Machine')),  # 2026-12-27 21:57
+    'Blue Rescue Squad - Toad 2': (('Jump', 'Hammer', 'Paint', 'Cutout'), ('Basin', 'Bone', 'Charcoal Grill', 'Claw Hammer', 'Cork', 'Fan', 'Hair Dryer', 'Ice Pick', 'Lemon', 'Megaphone', 'Piggy Bank', 'Plunger', 'Turnip', 'Washing Machine')),  # 2026-12-27 21:57
+    'Blue Rescue Squad - Toad 20': (('Jump', 'Hammer', 'Paint', 'Cutout'), ('Basin', 'Bone', 'Charcoal Grill', 'Claw Hammer', 'Cork', 'Fan', 'Hair Dryer', 'Ice Pick', 'Lemon', 'Megaphone', 'Piggy Bank', 'Plunger', 'Recorder', 'Salt and Pepper', 'Turnip', 'Washing Machine')),  # 2026-12-27 22:06
+    'Blue Rescue Squad - Toad 21': (('Jump', 'Hammer', 'Paint', 'Cutout'), ('Basin', 'Bone', 'Charcoal Grill', 'Claw Hammer', 'Cork', 'Fan', 'Hair Dryer', 'Ice Pick', 'Lemon', 'Megaphone', 'Piggy Bank', 'Plunger', 'Recorder', 'Salt and Pepper', 'Turnip', 'Washing Machine')),  # 2026-12-27 22:11
+    'Blue Rescue Squad - Toad 22': (('Jump', 'Hammer', 'Paint', 'Cutout'), ('Bone', 'Charcoal Grill', 'Cork', 'Fan', 'Hair Dryer', 'Lemon', 'Megaphone', 'Piggy Bank', 'Plunger', 'Turnip', 'Washing Machine')),  # 2026-12-27 21:14
+    'Blue Rescue Squad - Toad 23': (('Jump', 'Hammer', 'Paint', 'Cutout'), ('Basin', 'Bone', 'Charcoal Grill', 'Claw Hammer', 'Cork', 'Fan', 'Hair Dryer', 'Ice Pick', 'Lemon', 'Megaphone', 'Piggy Bank', 'Plunger', 'Turnip', 'Washing Machine')),  # 2026-12-27 21:53
+    'Blue Rescue Squad - Toad 3': (('Jump', 'Hammer', 'Paint', 'Cutout'), ('Basin', 'Bone', 'Charcoal Grill', 'Claw Hammer', 'Cork', 'Fan', 'Hair Dryer', 'Ice Pick', 'Lemon', 'Megaphone', 'Piggy Bank', 'Plunger', 'Recorder', 'Turnip', 'Washing Machine')),  # 2026-12-27 22:02
+    'Blue Rescue Squad - Toad 4': (('Jump', 'Hammer', 'Paint', 'Cutout'), ('Basin', 'Bone', 'Charcoal Grill', 'Claw Hammer', 'Cork', 'Fan', 'Hair Dryer', 'Ice Pick', 'Lemon', 'Megaphone', 'Piggy Bank', 'Plunger', 'Recorder', 'Turnip', 'Washing Machine')),  # 2026-12-27 22:03
+    'Blue Rescue Squad - Toad 5': (('Jump', 'Hammer', 'Paint', 'Cutout'), ('Basin', 'Bone', 'Charcoal Grill', 'Claw Hammer', 'Cork', 'Fan', 'Hair Dryer', 'Ice Pick', 'Lemon', 'Megaphone', 'Piggy Bank', 'Plunger', 'Recorder', 'Salt and Pepper', 'Turnip', 'Washing Machine')),  # 2026-12-27 22:10
+    'Blue Rescue Squad - Toad 6': (('Jump', 'Hammer', 'Paint', 'Cutout'), ('Basin', 'Bone', 'Charcoal Grill', 'Claw Hammer', 'Cork', 'Fan', 'Hair Dryer', 'Ice Pick', 'Lemon', 'Megaphone', 'Piggy Bank', 'Plunger', 'Recorder', 'Salt and Pepper', 'Turnip', 'Washing Machine')),  # 2026-12-27 22:10
+    'Blue Rescue Squad - Toad 7': (('Jump', 'Hammer', 'Paint', 'Cutout'), ('Basin', 'Bone', 'Charcoal Grill', 'Claw Hammer', 'Cork', 'Fan', 'Hair Dryer', 'Ice Pick', 'Lemon', 'Megaphone', 'Piggy Bank', 'Plunger', 'Recorder', 'Salt and Pepper', 'Turnip', 'Washing Machine')),  # 2026-12-27 22:10
+    'Blue Rescue Squad - Toad 8': (('Jump', 'Hammer', 'Paint', 'Cutout'), ('Basin', 'Bone', 'Charcoal Grill', 'Claw Hammer', 'Cork', 'Fan', 'Hair Dryer', 'Ice Pick', 'Lemon', 'Megaphone', 'Piggy Bank', 'Plunger', 'Recorder', 'Turnip', 'Washing Machine')),  # 2026-12-27 22:05
+    'Blue Rescue Squad - Toad 9': (('Jump', 'Hammer', 'Paint', 'Cutout'), ('Basin', 'Bone', 'Charcoal Grill', 'Claw Hammer', 'Cork', 'Fan', 'Hair Dryer', 'Ice Pick', 'Lemon', 'Megaphone', 'Piggy Bank', 'Plunger', 'Recorder', 'Turnip', 'Washing Machine')),  # 2026-12-27 22:05
+    'Blue Rescue Squad - Toads 11 to 16': (('Jump', 'Hammer', 'Paint', 'Cutout'), ('Basin', 'Bone', 'Charcoal Grill', 'Claw Hammer', 'Cork', 'Fan', 'Hair Dryer', 'Ice Pick', 'Lemon', 'Megaphone', 'Piggy Bank', 'Plunger', 'Recorder', 'Salt and Pepper', 'Turnip', 'Washing Machine')),  # 2026-12-27 22:05
+    'Cherry Lake - Book': (('Jump', 'Hammer', 'Paint', 'Cutout'), ('Bone', 'Charcoal Grill', 'Hair Dryer', 'Plunger')),  # 2026-12-27 18:13
+    'Cherry Lake - Card Slot from a Shy Guy': (('Jump', 'Hammer', 'Paint', 'Cutout'), ('Bone', 'Hair Dryer', 'Plunger')),  # 2026-12-27 18:07
+    'Cherry Lake - Fan': (('Jump', 'Hammer', 'Paint', 'Cutout'), ('Bone', 'Charcoal Grill', 'Hair Dryer', 'Plunger')),  # 2026-12-27 18:11
+    'Cherry Lake - Paint Star to The Crimson Tower': (('Jump', 'Hammer', 'Paint', 'Cutout'), ('Bone', 'Charcoal Grill', 'Hair Dryer', 'Plunger')),  # 2026-12-27 18:15
+    'Cherry Lake - Pants': (('Jump', 'Hammer', 'Paint', 'Cutout'), ('Bone', 'Charcoal Grill', 'Hair Dryer', 'Plunger')),  # 2026-12-27 18:09
+    'Cherry Lake - Shoes': (('Jump', 'Hammer', 'Paint', 'Cutout'), ('Bone', 'Hair Dryer', 'Plunger')),  # 2026-12-27 18:08
+    'Cobalt Base - Instant Camera': (('Jump', 'Hammer', 'Paint'), ('Bottle Opener', 'Charcoal Grill', 'Plunger')),  # 2026-12-26 22:51
+    'Cobalt Base - Paint Star to Fort Cobalt': (('Jump', 'Hammer', 'Paint'), ('Bottle Opener', 'Charcoal Grill', 'Plunger')),  # 2026-12-26 22:38
+    'Mondo Woods - Paint Star to Dark Bloo Inn': (('Jump', 'Hammer', 'Paint', 'Cutout'), ('Bone', 'Charcoal Grill', 'Fan', 'Hair Dryer', 'Lemon', 'Plunger', 'Washing Machine')),  # 2026-12-27 19:34
+    'Plum Park - Paint Star to Bloo Bay Beach': (('Jump', 'Hammer', 'Paint', 'Cutout'), ('Bone', 'Charcoal Grill', 'Fan', 'Hair Dryer', 'Lemon', 'Piggy Bank', 'Plunger', 'Washing Machine')),  # 2026-12-27 19:57
+    'Plum Park - Paint Star to Violet Passage': (('Jump', 'Hammer', 'Paint', 'Cutout'), ('Bone', 'Charcoal Grill', 'Fan', 'Hair Dryer', 'Lemon', 'Piggy Bank', 'Plunger', 'Washing Machine')),  # 2026-12-27 19:56
+    'Red Rescue Squad - Captain': (('Jump', 'Hammer'), ('Bottle Opener', 'Plunger')),  # 2026-12-26 21:59
+    'Red Rescue Squad - Toad 41': (('Jump', 'Hammer', 'Paint', 'Cutout'), ('Basin', 'Bone', 'Charcoal Grill', 'Claw Hammer', 'Cork', 'Fan', 'Hair Dryer', 'Ice Pick', 'Lemon', 'Megaphone', 'Piggy Bank', 'Plunger', 'Recorder', 'Salt and Pepper', 'Teapot', 'Turnip', 'Washing Machine')),  # 2026-12-27 22:20
+    'Red Rescue Squad - Toad 47': (('Jump', 'Hammer', 'Paint'), ('Hair Dryer', 'Plunger')),  # 2026-12-27 17:12
+    'Red Rescue Squad - Toad 48': (('Jump',), ('Plunger',)),  # 2026-12-26 21:09
+    'Roshambo Temple 4 - Rock Paper Wizard': (('Jump', 'Hammer', 'Paint', 'Cutout'), ('Bone', 'Charcoal Grill', 'Fan', 'Hair Dryer', 'Lemon', 'Piggy Bank', 'Plunger', 'Washing Machine')),  # 2026-12-27 20:03
+    'Sacred Forest - Paint Star to Mustard Cafe': (('Jump',), ('Plunger',)),  # 2026-12-26 21:03
+    'The Golden Coliseum - Big Yellow Paint Star': (('Jump', 'Hammer', 'Paint', 'Cutout'), ('Bone', 'Charcoal Grill', 'Fan', 'Hair Dryer', 'Lemon', 'Plunger', 'Washing Machine')),  # 2026-12-27 19:30
+    'Violet Passage - Battery': (('Jump', 'Hammer', 'Paint'), ('Bottle Opener', 'Charcoal Grill', 'Plunger')),  # 2026-12-26 22:30
+    'Violet Rescue Squad - Toad 2': (('Jump', 'Hammer'), ('Bottle Opener', 'Plunger')),  # 2026-12-26 22:03
+    'Violet Rescue Squad - Toad 3': (('Jump', 'Hammer', 'Paint', 'Cutout'), ('Bone', 'Charcoal Grill', 'Hair Dryer', 'Plunger')),  # 2026-12-27 18:24
+    'Yellow Rescue Squad - Captain': (('Jump',), ('Plunger',)),  # 2026-12-26 21:03
+    'Yellow Rescue Squad - Toad 1': (('Jump', 'Hammer', 'Paint', 'Cutout'), ('Bone', 'Charcoal Grill', 'Fan', 'Hair Dryer', 'Lemon', 'Piggy Bank', 'Plunger', 'Washing Machine')),  # 2026-12-27 19:44
+    'Yellow Rescue Squad - Toad 5': (('Jump',), ('Plunger',)),  # 2026-12-26 21:02
+    # 0.9.29, a seed without the ability lock: roads Port Prisma - Indigo Underground - Bloo Bay Beach - Sunglow Ridge -
+    # Chateau Chanterelle (and Cherry Lake, Daffodil Peak). No road to Mondo Woods or Marmalade Valley.
+    'Chateau Chanterelle - Paint Star to Marmalade Valley': (None, ('Plunger',), ('TN', 'R1', 'B1', 'B2', 'Y2', 'R2', 'Y1', 'Y3')),  # 2026-12-30 05:29
+    'Chateau Chanterelle - Piggy Bank': (None, ('Plunger',), ('TN', 'R1', 'B1', 'B2', 'Y2', 'R2', 'Y1', 'Y3')),  # 2026-12-30 05:31
+    'Chateau Chanterelle - Paint Star to Mondo Woods': (None, ('Piggy Bank', 'Plunger'), ('TN', 'R1', 'B1', 'B2', 'Y2', 'R2', 'Y1', 'Y3')),  # 2026-12-30 05:32
+}
 
 # Ability lock: checks that were done in play with fewer abilities than the logic would otherwise assume (all that a level
 # uses). From the client logs of seeds with the ability lock, counting only what happened after the opening (the patch

@@ -7,7 +7,8 @@ import sys
 MAGIC = b"CSAPRANDMBX8"
 MB = {"self": 0xC, "beat": 0x10, "cmd": 0x14, "arg": 0x18, "newcount": 0x1C, "result": 0x20, "mgr": 0x24, "pouch": 0x28,
       "apmode": 0x34, "name": 0x40, "seed": 0x70, "event": 0x74, "opening": 0x78,
-      "dialog": 0xA0, "textoff": 0xA8, "hueystate": 0xCC, "hueybuf": 0xD0, "hueyused": 0xD4}
+      "dialog": 0xA0, "textoff": 0xA8, "hueystate": 0xCC, "hueybuf": 0xD0, "hueyused": 0xD4,
+      "fleebase": 0x104, "fleepresses": 0x108, "fleechance": 0x10C}  # the last flee: rate, A presses, final chance
 # Know-It-All Toad: the client writes his question and the next hint of each kind, the patch sets SOLD when Mario has paid.
 HINT_EMPTY, HINT_READY, HINT_SOLD, HINT_NONE = 0, 1, 2, 3
 RANDOM, PROGRESS = 0, 1

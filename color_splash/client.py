@@ -13,7 +13,7 @@ from CommonClient import ClientCommandProcessor, CommonContext, get_base_parser,
 from NetUtils import ClientStatus
 
 from . import cemu, data, hints, quickstart
-from .memory import (GF_OFFSET, LEVEL_CODES, MB, HINT_EMPTY, HINT_NONE, HINT_READY, HINT_SOLD, PROGRESS, RANDOM, Game, NotReady, ProcessMemory, block_flag,
+from .memory import (LEVEL_CODES, MB, HINT_EMPTY, HINT_NONE, HINT_READY, HINT_SOLD, PROGRESS, RANDOM, Game, NotReady, ProcessMemory, block_flag,
                      cemu_pid)
 from .patch import SUFFIX, ColorSplashContainer, save_key
 
@@ -166,58 +166,22 @@ class ColorSplashCommands(BaseCommands):
         except Exception as e:
             self.output(f"Could not read flag {number}: {e}")
 
-    def _cmd_setflag(self, number: str = "", value: str = "") -> None:
-        """Turn one of the game's story flags on or off, for testing the Battle Spin: /setflag 5862 on. Out of fights."""
-        g = getattr(self.ctx, "console", None)
-        if g is None or not number.isdigit() or value not in ("on", "off") or int(number) >= data.CF_BASE:
-            self.output("Use it while the game runs: /setflag <number> on|off")
-            return
-        try:
-            n = int(number)
-            word = g.manager + GF_OFFSET + 4 * (n >> 5)
-            bits = g._u32(word)
-            g._put(word, bits | 1 << (n & 31) if value == "on" else bits & ~(1 << (n & 31)))
-            self.output(f"Flag {n}: {'on' if g.flag(n) else 'off'}")
-        except Exception as e:
-            self.output(f"Could not change flag {number}: {e}")
-
-    def _cmd_slots(self, number: str = "") -> None:
-        """Test: play with fewer card slots until the client restarts: /slots 4. /slots 0 goes back to your own."""
-        g = getattr(self.ctx, "console", None)
-        if g is None or not number.isdigit() or int(number) > 5:
-            self.output("Use it while the game runs: /slots <1-5>, or /slots 0 for your own number")
-            return
-        n = int(number)
-        self.ctx.slot_test = n
-        try:
-            pouch = g._u32(g.box + MB["pouch"])
-            if n and pouch:
-                g._put(g.base + pouch + 0x41C, n)
-            self.output(f"Card slots: {g.card_slots}" + ("" if n else " (yours come back in a moment)"))
-        except Exception as e:
-            self.output(f"Could not change the card slots: {e}")
-
-    def _cmd_spin(self) -> None:
-        """Show what the game knows about the Battle Spin button, for finding problems. Use it in and out of fights, and
-        before and after the Port Prisma Toad opens the Battle Spin, then compare."""
+    def _cmd_flee(self) -> None:
+        """The last attempt to flee: the fight's own escape rate, the A presses counted and the chance it ended with."""
         g = getattr(self.ctx, "console", None)
         if g is None:
             self.output("Use it while the game runs.")
             return
         try:
-            u = lambda guest: g._u32(g.base + guest)
-            ui = u(0x100B5F44)
-            parts = [f"flag 46 {'on' if g.flag(46) else 'off'}", f"tutorial flag 5862 {'on' if g.flag(5862) else 'off'}",
-                     f"screen {ui:08x}"]
-            if ui:
-                parts += [f"state {u(ui + 0x1F34):08x}", f"bytes 1f30-1f4f {g.mem.read(g.base + ui + 0x1F30, 0x20).hex()}",
-                          f"bytes 8d8-8df {g.mem.read(g.base + ui + 0x8D8, 8).hex()}"]
-                setup = u(ui + 0x14)
-                if setup:
-                    parts.append(f"setup {setup:08x} bytes 38-3f {g.mem.read(g.base + setup + 0x38, 8).hex()}")
-            self.output("Battle Spin: " + ", ".join(parts))
+            base, presses, chance = (g._u32(g.box + MB[k]) for k in ("fleebase", "fleepresses", "fleechance"))
         except Exception as e:
             self.output(f"Could not read it: {e}")
+            return
+        if not base and not presses and not chance:
+            self.output("No flee yet since the game started.")
+            return
+        self.output(f"Last flee: escape rate {base}, A presses {presses}, chance {min(chance, 99) * 100 // 99} %"
+                    + (" (this fight can't be fled faster: its escape rate is 0)" if base <= 0 else ""))
 
     def _cmd_card(self, *name: str) -> None:
         """Get a battle card, for a fight the story wants a card for that the card shuffle moved: /card Fire Flower"""
@@ -427,18 +391,30 @@ class ColorSplashContext(BaseContext):
         if story < 17 or not self.slot_options:
             return  # the ability lock does not work during the opening, so it proves nothing
         try:
-            out = await asyncio.to_thread(self.out_of_logic, new, delivered)
+            reported = self.__dict__.setdefault("reported", set())
+            out = await asyncio.to_thread(self.out_of_logic, new - reported, delivered)
             if not out:
                 return
+            reported |= out  # once per check: it stays "new" until the server confirms it
             have = [ITEM_NAMES.get(i.item, "?") for i in self.items_received[:delivered]]
-            abilities = [a for a in data.ABILITIES if a in have]
+            # without the ability lock Mario has every ability, and "none" read as if the logic thought he had none
+            abilities = [a for a in data.ABILITIES if a in have] if self.slot_options.get("ability_lock") \
+                else ["all (no ability lock)"]
             things = sorted({n for n in have if n in {v[1] for v in data.THINGS.values()}})
+            # 0.9.23: also the roads that were open, where the game started and the story items, so a report shows
+            # whether a road or level requirement was the reason, not only abilities and Things
+            paths = sorted(n.removeprefix("Path: ") for n in set(have) if n.startswith("Path: "))
+            keys = sorted({n for n in have if n in data.KEY_ITEMS or n == data.SPIKE})
+            medals = have.count(data.MEDALLION)
+            start = data.LEVELS.get(self.slot_options.get("start_level", "TN"), "?")
             path = Path(Utils.user_path("logs", "ColorSplash_logic_reports.txt"))
             with path.open("a", encoding="utf-8") as f:
                 for loc in sorted(out):
                     name = self.location_names.lookup_in_slot(loc, self.slot)
                     f.write(f"{time.strftime('%Y-%m-%d %H:%M')} | {self.seed_name} | {name} | abilities: "
-                            f"{', '.join(abilities) or 'none'} | things: {', '.join(things) or 'none'}\n")
+                            f"{', '.join(abilities) or 'none'} | things: {', '.join(things) or 'none'} | start: {start}"
+                            f" | paths: {'; '.join(paths) or 'none'} | key items: {', '.join(keys) or 'none'}"
+                            f" | medallions: {medals}\n")
                     logger.info(f"Out of logic, but done: {name}. Noted in {path.name}, so the logic can learn it.")
         except Exception as e:
             logger.debug(f"Could not check the logic for new checks: {e}")
@@ -532,11 +508,19 @@ class ColorSplashContext(BaseContext):
             await self.send_msgs([{"cmd": "LocationScouts", "locations": sorted(unknown), "create_as_hint": 0}])
         return not unknown
 
+    def plunger_given(self) -> set[int]:
+        """With "start with Plunger" the Thing shop Toad sees the Plunger card in the deck, takes it as already handed over
+        and never gives it, so its check could not be done (0.9.22). The check counts as done when the Plunger came as
+        a starting item: the server sends those with location -2."""
+        plunger = data.ITEM_IDS["Plunger"]
+        if any(i.item == plunger and i.location == -2 for i in self.items_received):
+            return {data.LOCATION_IDS[data.thing_location("PLUNGER")]}
+        return set()
+
     def card_slots_wanted(self, delivered: int) -> int:
         start = self.slot_options.get("starting_card_slots", 1)
         got = sum(1 for i in self.items_received[:delivered] if ITEM_NAMES.get(i.item) == data.CARD_SLOT)
-        wanted = max(1, min(start + got, self.slot_options.get("max_card_slots", 4), 5))
-        return min(wanted, getattr(self, "slot_test", 5) or 5)
+        return max(1, min(start + got, self.slot_options.get("max_card_slots", 4), 5))
 
     async def tick(self, now: float, in_level: bool = True) -> None:
         """One pass: check the save, report checks, deliver at most one item.
@@ -575,6 +559,7 @@ class ColorSplashContext(BaseContext):
         self.spike_in_game = bool(g.flag(data.SPIKE_FLAG))
         map_id = self.watch_course(g, in_level)
         new = (found_locations(g, self.course, map_id if in_level else "") - self.checked_locations) & self.missing_locations
+        new |= self.plunger_given() & self.missing_locations
         if new:
             await self.send_msgs([{"cmd": "LocationChecks", "locations": sorted(new)}])
             asyncio.create_task(self.report_out_of_logic(set(new), g.saved("count"), g.story))
