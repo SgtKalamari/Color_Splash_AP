@@ -14,7 +14,7 @@ running game.
 ## What you need
 
 - Windows with **Cemu 2.x**
-- Your own **US** copy of the game as a `.wua` file (version 0, no update needed). Nothing from the game is included
+- Your own **EU (PAL)** copy of the game as a `.wua` file (version 0, no update needed). Nothing from the game is included
   here: the patch is made from your own copy on your own PC, and your `.wua` is only read.
 - **Archipelago 0.6.4 or newer** (tested with 0.6.8)
 - `color_splash.apworld` from the [Releases](../../releases) page
