@@ -1,9 +1,10 @@
-"""Flags the patch turns on for a new game, and the starting deck.
-
-The numbers were looked up once in the game's own flag tables (gfSwitchTable and the level object flags):
-the Port Prisma opening (hammer, broken bridge, guest house, stairs), the road to Ruddy Road, the Battle Spin flag
-(GF_EXT_BattleSlot, 46), the Port Prisma Toads and colourless spots that the opening fills in, and Ruddy Road's
-first Paint Star.
-"""
-preset = [6316, 1, 40, 3, 6322, 6358, 6345, 6323, 6335, 6331, 6310, 6332, 5621, 46, 28, 8029, 8053, 8102, 8103, 8104, 8105, 8106, 8048, 8049, 8056, 8057, 8109, 8043, 8054, 8024, 8000, 8002, 8003, 8004, 8005, 8018, 8019, 8001]
-KIT = ['PNL_JUMP_100', 'PNL_JUMP_100', 'PNL_JUMP_100', 'PNL_JUMP_100', 'PNL_HAMMER_100', 'PNL_HAMMER_100', 'PNL_HAMMER_100', 'PNL_HAMMER_100', 'PNL_JUMPX2_100', 'PNL_HAMMERX2_100', 'PNL_KINOKO_100', 'PNL_KINOKO_100']
+import json,os
+H=os.environ['HOME']+'/x/'
+sw=json.load(open(H+'switch.json'))['gfSwitchTable']; f=json.load(open(H+'flags.json'))
+of={(a,b):v for a,b,v in f['of']}; wh={(a,b):v for a,b,v in f['white']}
+N="GF_TN_FirstBlueArea_FLG GF_EXT_TN_GetHammer GF_EXT_TN_CheckBreakBridge GF_EXT_HammerEXP_Get GF_TN_KUR_SneakAttack_Over GF_TN_DefeatedGuestHouseHeiho GF_TN_FirstGuestHouse_FLG GF_TN_KUR_WoodenBox_Over GF_TN_STHEI_Waterfall_Drift GF_TN_RepairPostmanKNP_FLG GF_TN_ClerkKNP_FLG GF_TN_RepairStairs_FLG GF_WM_T1_to_R1 GF_EXT_Paperyze_Unable".split()
+preset=[sw[n.lower()] for n in N]+[8029]
+T='Fld_TN_'
+preset+=[wh[(T+a,b)] for a,b in [('BlueArea','WhiteKNP08'),('RedArea','WhiteKNP01'),('RedArea','WhiteKNP02'),('RedArea','WhiteKNP03'),('RedArea','WhiteKNP04'),('RedArea','WhiteKNP05'),('BlueArea','WhiteKNP01'),('BlueArea','WhiteKNP02'),('YellowArea','WhiteKNP01'),('YellowArea','WhiteKNP02'),('Shop','WhiteKNP01'),('BlueArea','White51'),('YellowArea','White51')]]
+preset+=[of[(T+a,b)] for a,b in [('BlueArea','Stairs_Gate'),('PortArea','BLWB01'),('RedArea','Switch_01'),('RedArea','Switch_02'),('RedArea','Switch_03'),('RedArea','Hatch_PKY'),('YellowArea','Block_W01'),('YellowArea','Block_W02'),('RedArea','GoalStar_R1')]]
+KIT=['PNL_JUMP_100']*4+['PNL_HAMMER_100']*4+['PNL_JUMPX2_100','PNL_HAMMERX2_100','PNL_KINOKO_100','PNL_KINOKO_100']

@@ -1,9 +1,9 @@
 # Patch builder
 
-`color_splash/patch_template.asm` is generated. Game-side code are made here. Not in the `.asm`.
+`color_splash/patch_template.asm` is generated. Change the game-side code here, not in the `.asm`.
 
 - `cave.py`: the PowerPC code (hooks, mailbox, cutscene skip, item delivery, hints...), written as assembly lines and
-  assembled with Keystone. `MB` lists the mailbox fields the client uses.
+  assembled with [Keystone](https://github.com/keystone-engine/keystone). `MB` lists the mailbox fields the client uses.
 - `flags.py`: the story flags a new game starts with (the Port Prisma opening) and the starting deck.
 - `mkpack.py`: assembles `cave.py` and writes the Cemu patch: the code block at `0x01800000`, the hooks into the game,
   and `$name` placeholders that `cemu.py` fills in for each seed.
