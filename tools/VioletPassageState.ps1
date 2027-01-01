@@ -17,9 +17,13 @@
       2. The game keeps a pointer to its flag manager at address 0x100B5F58 (the same in the US and EU version).
       3. The three values are bytes at that manager + 1128, 1130 and 1131.
 
-    Without -Sea, -Port or -Ship it only reads and shows the values. With one of them it shows what it will
-    change and asks you to type yes first. Change values only while Mario is NOT in Violet Passage (stand on the
+    Started without options (for example with right-click > Run with PowerShell), it shows the values and then asks
+    for each one whether to change it. With -Sea, -Port or -Ship it changes those. Either way it shows what it will
+    change and asks you to type yes first, and nothing is changed before that. Change values only while Mario is NOT in Violet Passage (stand on the
     world map or in another level), then save in the game if you want to keep the change.
+
+.PARAMETER NoPause
+    Don't wait for Enter at the end (the window stays open otherwise, so the values can be read).
 
 .PARAMETER CemuLog
     Path of Cemu's log.txt, when it is not found by itself (next to Cemu.exe, in its portable folder, or in
@@ -34,13 +38,22 @@
     Sets the sea value to 3 (asks first).
 #>
 param(
-    [ValidateRange(0, 255)][int]$Sea = -1,
-    [ValidateRange(0, 255)][int]$Port = -1,
-    [ValidateRange(0, 255)][int]$Ship = -1,
-    [string]$CemuLog = ""
+    [int]$Sea = -1,
+    [int]$Port = -1,
+    [int]$Ship = -1,
+    [string]$CemuLog = "",
+    [switch]$NoPause
 )
 $ErrorActionPreference = "Stop"
 
+
+$FLAG_MANAGER = 0x100B5F58
+$VALUES = [ordered]@{ Ship = 1128; Sea = 1130; Port = 1131 }
+$NAMES = @{ Ship = "GS_V2_PirateShipState_FLG"; Sea = "GS_V2_VioletPortWhite_FLG"; Port = "GS_V2_VioletPort_FLG" }
+
+function Invoke-Main {
+foreach ($v in @($Sea, $Port, $Ship)) { if ($v -lt -1 -or $v -gt 255) { throw "Values go from 0 to 255." } }
+if (-not ("CsMem" -as [type])) {
 Add-Type -TypeDefinition @"
 using System;
 using System.Runtime.InteropServices;
@@ -55,11 +68,7 @@ public static class CsMem {
     public static extern bool CloseHandle(IntPtr h);
 }
 "@
-
-$FLAG_MANAGER = 0x100B5F58
-$VALUES = [ordered]@{ Ship = 1128; Sea = 1130; Port = 1131 }
-$NAMES = @{ Ship = "GS_V2_PirateShipState_FLG"; Sea = "GS_V2_VioletPortWhite_FLG"; Port = "GS_V2_VioletPort_FLG" }
-
+}
 # --- Cemu and its log ---
 $cemu = @(Get-Process -Name Cemu -ErrorAction SilentlyContinue)
 if ($cemu.Count -ne 1) { throw "Start Cemu with Paper Mario: Color Splash first (found $($cemu.Count) Cemu windows)." }
@@ -102,7 +111,19 @@ try {
     if ($Sea -ge 0) { $want.Sea = $Sea }
     if ($Port -ge 0) { $want.Port = $Port }
     if ($Ship -ge 0) { $want.Ship = $Ship }
-    if ($want.Count -eq 0) { return }
+    if ($want.Count -eq 0) {
+        # started without options (for example with right-click > Run with PowerShell): ask instead
+        Write-Host ""
+        Write-Host "To change a value, type the new number. To keep it, just press Enter."
+        foreach ($k in @("Sea", "Port", "Ship")) {
+            $answer = (Read-Host ("  New {0} (now {1})" -f $k, $now[$k])).Trim()
+            if ($answer -eq "") { continue }
+            $n = 0
+            if (-not [int]::TryParse($answer, [ref]$n) -or $n -lt 0 -or $n -gt 255) { throw "'$answer' is not a number from 0 to 255." }
+            $want[$k] = $n
+        }
+        if ($want.Count -eq 0) { Write-Host "Nothing changed."; return }
+    }
 
     Write-Host ""
     Write-Host "Write these down first, to undo the change later:" -ForegroundColor Yellow
@@ -116,3 +137,8 @@ try {
     }
 }
 finally { [void][CsMem]::CloseHandle($h) }
+}
+
+try { Invoke-Main }
+catch { Write-Host ("Stopped: " + $_.Exception.Message) -ForegroundColor Red }
+if (-not $NoPause) { Write-Host ""; [void](Read-Host "Press Enter to close") }
