@@ -7,7 +7,7 @@ World map roads, Things, Big Paint Stars and many optional checks are shuffled a
 other players. The randomizer is a Cemu graphic pack, made fresh for each seed, plus a client that talks to the
 running game.
 
-> **Status: prototype (0.9.32).** World map roads, items, Toad hints, card slots, random starts and many levels
+> **Status: prototype (0.9.34).** World map roads, items, Toad hints, card slots, random starts and many levels
 > have been played in the real game. A full run has so far only been finished in a simulated game, and some options
 > are only tested that way (see [Known issues](#known-issues)). Bug reports are welcome.
 
@@ -66,6 +66,7 @@ The full guide is [`color_splash/docs/setup_en.md`](color_splash/docs/setup_en.m
 | `key_item_shuffle` | the story key items join the item pool |
 | `thingsanity`, `coinsanity` (~770), `paintsanity` (~940), `rescuesanity` (63) | optional checks |
 | `ability_lock` | find Jump, Hammer, Paint and Cutout as items first |
+| `first_visit_checks`, `starting_abilities` | with the ability lock: checks for first visits, and abilities to start with |
 | `roshambo_medallions`, `wizardsanity`, `wizard_always_present` | the eight Roshambo Temples |
 | `hint_price`, `progression_hint_price` | the Know-It-All Toad at the harbour sells hints |
 | `joke_filler_percentage`, `trap_percentage`, `trap_damage` | filler and traps |
@@ -109,17 +110,17 @@ adds a Tracker page to the client.
   in, Things used in other levels), checked against walkthroughs. If a seed asks for something you cannot reach, please
   report it with the spoiler log. `/send` on the server gets you going again.
 - With `key_item_shuffle`, about one seed in 120 fails to generate. Generate again with another seed.
-- Only the US version of the game (without updates) is supported.
+- Only the EU (PAL) version of the game (without updates) is supported. Other versions are not.
 
 ## AI disclaimer
 
-The Color Splash Archipelago is not vibe-coded.
+The Color Splash Archipelago is **not vibe-coded**.
 
-The Color Splash Archipelago does not contain AI-generated or -altered art.
+The Color Splash Archipelago does **not contain AI-generated or -altered art**.
 
-No code in the Color Splash Archipelago or connected projects has been entirely or partially written by AI. This includes the apworld implementation, and the base patch for making the game randomizable in the first place.
+**No code in the Color Splash Archipelago or connected projects has been entirely or partially written by AI. This includes the apworld implementation, and the base patch for making the game randomizable in the first place.**
 
-No conversations with LLMs have been used in the making of the Color Splash Archipelago or connected projects. AI has not been used to analyze code, suggest improvements, or fix bugs.
+**No conversations with LLMs have been used in the making of the Color Splash Archipelago or connected projects. AI has not been used to analyze code, suggest improvements, or fix bugs.**
 
 ## Credits and legal
 
