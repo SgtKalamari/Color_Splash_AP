@@ -330,6 +330,13 @@ class ColorSplashWorld(World):
         for name, colours in data.STAR_NEEDS.items():
             stars = [self.get_location(data.star_location(c)) for c in colours]
             combine_rule(self.get_location(name), lambda state, s=tuple(stars): all(x.can_reach(state) for x in s))
+        for level, (colours, before) in data.STAR_GATES.items():
+            stars = tuple(self.get_location(data.star_location(c)) for c in colours)
+            for loc in self.get_region(data.LEVELS[level]).locations:
+                sanity = data.COINS.get(loc.name) or data.SPOTS.get(loc.name)
+                if loc.address is None or loc.name in data.VISITS or loc.name in data.TOADS or sanity and sanity[2] in before:
+                    continue
+                combine_rule(loc, lambda state, s=stars: all(x.can_reach(state) for x in s))
         if self.options.roshambo_medallions:
             for name, i in data.WIZARDS.items():
                 a, b = data.TEMPLE_ROADS[i]

@@ -260,6 +260,10 @@ for _name, (_things, _levels) in MORE_REQUIRES.items():
 # Draggadon by the Orange one (0.9.18).
 STAR_NEEDS = {_P("G1", "B3"): ["Yellow"], _P("Y4", "O3"): ["Yellow", "Violet"], _P("Y2", "Y3"): ["Red"],
               _P("R3", "R4"): ["Orange"], _P("R3", "V2"): ["Orange"]}
+# Big Paint Stars that open most of a level: every check of the level needs them, except the first visit, the Rescue
+# Squad Toads and the optional checks on the maps before the obstacle. Sunglow Ridge: everything past its giant gate
+# (0.9.35, a player's report: the Log Factory's spots were in logic before the Big Red Paint Star).
+STAR_GATES = {"Y2": (["Red"], {"GiantGate"})}
 # When exactly these open up is not confirmed, so they never hold anything required.
 UNCERTAIN = [_P("TN", "B1"), _T("PLUNGER"), _T("LOUPE"), _T("WASHER"), _T("BULB"), _T("SALT_AND_PEPPER"), _T("BRAZIER")]
 
