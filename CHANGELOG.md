@@ -2,6 +2,11 @@
 
 Seeds are made for one version. After an update that changes generation, make a new seed.
 
+## 0.9.34
+- Logic: everything past Sunglow Ridge's giant gate needs the Big Red Paint Star, not only the level's Paint Star. Its
+  colorless spots and coins could hold something needed on the way to that star, such as the Plunger (reported on
+  GitHub). The first visit, the Violet Rescue Squad Toad and the Giant Gate map stay as they were.
+
 ## 0.9.33
 - `starting_abilities`: with the ability lock, start with any of Jump, Hammer, Paint and Cutout.
 - `first_visit_checks` (on by default): with the ability lock, the first visits to levels and parts of Port Prisma are
