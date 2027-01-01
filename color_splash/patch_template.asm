@@ -1,8 +1,8 @@
-; Color Splash QoL + Archipelago support. US version, update-free (v0).
+; Color Splash QoL + Archipelago support. EU (PAL) version, update-free (v0).
 ; Generated file: the words below are PowerPC code and data. See README.txt for what each hook does.
 
-[ColorSplashRandomizerUSv0]
-moduleMatches = 0x7467d6cf
+[ColorSplashRandomizerEUv0]
+moduleMatches = 0xca6b9a52
 
 .origin = codecave
 
@@ -4353,7 +4353,7 @@ _CSR_Frame:
 .int 0x909e0038
 .int 0x7fe3fb78
 .int 0x3d80022b
-.int 0x618c5a28
+.int 0x618c5ab4
 .int 0x7d8903a6
 .int 0x4e800421
 .int 0x48000bb4
@@ -4364,21 +4364,21 @@ _CSR_Frame:
 .int 0x2c030000
 .int 0x41820058
 .int 0x3d800232
-.int 0x618c3844
+.int 0x618c3920
 .int 0x7d8903a6
 .int 0x4e800421
 .int 0x2c030000
 .int 0x41820040
 .int 0x9061002c
 .int 0x3d800231
-.int 0x618cc808
+.int 0x618cc8e4
 .int 0x7d8903a6
 .int 0x4e800421
 .int 0x2c030000
 .int 0x40820020
 .int 0x8061002c
 .int 0x3d800231
-.int 0x618cd034
+.int 0x618cd110
 .int 0x7d8903a6
 .int 0x4e800421
 .int 0x2c030000
@@ -4402,7 +4402,7 @@ _CSR_Frame:
 .int 0x3863bf00
 .int 0x38630000
 .int 0x3d800220
-.int 0x618c330c
+.int 0x618c3398
 .int 0x7d8903a6
 .int 0x4e800421
 .int 0x38a0ffff
@@ -4418,7 +4418,7 @@ _CSR_Frame:
 .int 0x3863bec0
 .int 0x38630020
 .int 0x3d800220
-.int 0x618c330c
+.int 0x618c3398
 .int 0x7d8903a6
 .int 0x4e800421
 .int 0x38a0ffff
@@ -4434,7 +4434,7 @@ _CSR_Frame:
 .int 0x3863be80
 .int 0x38630040
 .int 0x3d800220
-.int 0x618c330c
+.int 0x618c3398
 .int 0x7d8903a6
 .int 0x4e800421
 .int 0x38a0ffff
@@ -4450,7 +4450,7 @@ _CSR_Frame:
 .int 0x3863be40
 .int 0x38630060
 .int 0x3d800220
-.int 0x618c330c
+.int 0x618c3398
 .int 0x7d8903a6
 .int 0x4e800421
 .int 0x38a0ffff
@@ -4466,7 +4466,7 @@ _CSR_Frame:
 .int 0x3863be00
 .int 0x38630080
 .int 0x3d800220
-.int 0x618c330c
+.int 0x618c3398
 .int 0x7d8903a6
 .int 0x4e800421
 .int 0x38a0ffff
@@ -4482,7 +4482,7 @@ _CSR_Frame:
 .int 0x3863bdc0
 .int 0x386300a0
 .int 0x3d800220
-.int 0x618c330c
+.int 0x618c3398
 .int 0x7d8903a6
 .int 0x4e800421
 .int 0x38a0ffff
@@ -4498,7 +4498,7 @@ _CSR_Frame:
 .int 0x3863bd80
 .int 0x386300c0
 .int 0x3d800220
-.int 0x618c330c
+.int 0x618c3398
 .int 0x7d8903a6
 .int 0x4e800421
 .int 0x38a0ffff
@@ -4523,14 +4523,14 @@ _CSR_Frame:
 .int 0x2c1c0000
 .int 0x41820020
 .int 0x3d800260
-.int 0x618c9ab8
+.int 0x618c9b94
 .int 0x7d8903a6
 .int 0x4e800421
 .int 0x38a0001e
 .int 0x90be00dc
 .int 0x48000034
 .int 0x3d800260
-.int 0x618c9a14
+.int 0x618c9af0
 .int 0x7d8903a6
 .int 0x4e800421
 .int 0x2c030000
@@ -4721,7 +4721,7 @@ _CSR_Frame:
 .int 0x807f0064
 .int 0x38800006
 .int 0x3d80022c
-.int 0x618c0288
+.int 0x618c0314
 .int 0x7d8903a6
 .int 0x4e800421
 .int 0x80be002c
@@ -4863,7 +4863,7 @@ _CSR_Frame:
 .int 0x41820020
 .int 0x38630340
 .int 0x3d800260
-.int 0x618c9a14
+.int 0x618c9af0
 .int 0x7d8903a6
 .int 0x4e800421
 .int 0x2c030000
@@ -4875,7 +4875,7 @@ _CSR_Frame:
 .int 0x909e0038
 .int 0x7fe3fb78
 .int 0x3d80022b
-.int 0x618c5a28
+.int 0x618c5ab4
 .int 0x7d8903a6
 .int 0x4e800421
 .int 0x4800002c
@@ -4886,7 +4886,7 @@ _CSR_Frame:
 .int 0x909e0038
 .int 0x7fe3fb78
 .int 0x3d80022b
-.int 0x618c5a28
+.int 0x618c5ab4
 .int 0x7d8903a6
 .int 0x4e800421
 .int 0x2c1c0000
@@ -4922,13 +4922,13 @@ _CSR_Frame:
 .int 0x41820038
 .int 0x7f83e378
 .int 0x3d800220
-.int 0x618c330c
+.int 0x618c3398
 .int 0x7d8903a6
 .int 0x4e800421
 .int 0x2c030000
 .int 0x41820014
 .int 0x3d80022c
-.int 0x618c8114
+.int 0x618c81a0
 .int 0x7d8903a6
 .int 0x4e800421
 .int 0x3b9c0018
@@ -4965,7 +4965,7 @@ _CSR_Frame:
 .int 0x2c030000
 .int 0x41820228
 .int 0x3d800232
-.int 0x618c3844
+.int 0x618c3920
 .int 0x7d8903a6
 .int 0x4e800421
 .int 0x2c030000
@@ -5004,7 +5004,7 @@ _CSR_Frame:
 .int 0x39200000
 .int 0x39400000
 .int 0x3d800232
-.int 0x618c1cdc
+.int 0x618c1db8
 .int 0x7d8903a6
 .int 0x4e800421
 .int 0x48000164
@@ -5026,7 +5026,7 @@ _CSR_Frame:
 .int 0x3cc01008
 .int 0xc0262e94
 .int 0x3d800260
-.int 0x618c8e54
+.int 0x618c8f30
 .int 0x7d8903a6
 .int 0x4e800421
 .int 0x4800010c
@@ -5035,7 +5035,7 @@ _CSR_Frame:
 .int 0x41820114
 .int 0x809e0018
 .int 0x3d800221
-.int 0x618c2500
+.int 0x618c258c
 .int 0x7d8903a6
 .int 0x4e800421
 .int 0x480000e8
@@ -5043,7 +5043,7 @@ _CSR_Frame:
 .int 0x80830570
 .int 0x38840001
 .int 0x3d800221
-.int 0x618c252c
+.int 0x618c25b8
 .int 0x7d8903a6
 .int 0x4e800421
 .int 0x480000c8
@@ -5058,7 +5058,7 @@ _CSR_Frame:
 .int 0x480000a4
 .int 0x387e0040
 .int 0x3d800220
-.int 0x618c330c
+.int 0x618c3398
 .int 0x7d8903a6
 .int 0x4e800421
 .int 0x2c030000
@@ -5066,7 +5066,7 @@ _CSR_Frame:
 .int 0x38a00001
 .int 0x90be003c
 .int 0x3d80022c
-.int 0x618c8114
+.int 0x618c81a0
 .int 0x7d8903a6
 .int 0x4e800421
 .int 0x38a00000
@@ -5093,7 +5093,7 @@ _CSR_Frame:
 .int 0x807e0028
 .int 0x809e0018
 .int 0x3d800221
-.int 0x618c2208
+.int 0x618c2294
 .int 0x7d8903a6
 .int 0x4e800421
 .int 0x3b800001
@@ -5107,7 +5107,7 @@ _CSR_Frame:
 .int 0x909e0014
 .int 0x7fe3fb78
 .int 0x3d80022b
-.int 0x618c2838
+.int 0x618c28c4
 .int 0x7d8903a6
 .int 0x4e800421
 .int 0x83e1003c
@@ -5161,7 +5161,7 @@ _CSR_Link:
 .int 0x48000059
 .int 0x7d6803a6
 .int 0x3d800245
-.int 0x618c2a6c
+.int 0x618c2b48
 .int 0x7d8903a6
 .int 0x4e800420
 _CSR_Beginmap:
@@ -5178,7 +5178,7 @@ _CSR_Beginmap:
 .int 0x48000019
 .int 0x7d6803a6
 .int 0x3d800245
-.int 0x618c2a6c
+.int 0x618c2b48
 .int 0x7d8903a6
 .int 0x4e800420
 .int 0x7d2802a6
@@ -5254,7 +5254,7 @@ _CSR_Mapnode:
 .int 0x3c60100b
 .int 0x80634730
 .int 0x3d800222
-.int 0x618c0ed8
+.int 0x618c0f64
 .int 0x7d8903a6
 .int 0x4e800421
 .int 0x2c030000
@@ -5273,7 +5273,7 @@ _CSR_Mapnode:
 .int 0x80830004
 .int 0x7f63db78
 .int 0x3d800266
-.int 0x618c1ff8
+.int 0x618c20d4
 .int 0x7d8903a6
 .int 0x4e800421
 .int 0x2c030000
@@ -5283,7 +5283,7 @@ _CSR_Mapnode:
 .int 0x38600001
 .int 0x4800001c
 .int 0x3d800264
-.int 0x618c2108
+.int 0x618c21e4
 .int 0x7d8903a6
 .int 0x4e800421
 .int 0x48000008
@@ -5308,7 +5308,7 @@ _CSR_Starevent:
 .int 0x3c60100b
 .int 0x80634730
 .int 0x3d800222
-.int 0x618c0ed8
+.int 0x618c0f64
 .int 0x7d8903a6
 .int 0x4e800421
 .int 0x38a3ea0a
@@ -5329,7 +5329,7 @@ _CSR_Starevent:
 .int 0x80610008
 .int 0x8081000c
 .int 0x3d800222
-.int 0x618c199c
+.int 0x618c1a28
 .int 0x7d8903a6
 .int 0x4e800421
 .int 0x38210018
@@ -5650,7 +5650,7 @@ _CSR_Leavewm:
 .int 0x38600001
 .int 0x4e800020
 .int 0x3d800265
-.int 0x618c8c7c
+.int 0x618c8d58
 .int 0x7d8903a6
 .int 0x4e800420
 .int 0x38600000
@@ -5709,7 +5709,7 @@ _CSR_Case:
 .int 0x7ce6412e
 .int 0x4e800020
 .int 0x3d800221
-.int 0x618c2500
+.int 0x618c258c
 .int 0x7d8903a6
 .int 0x4e800420
 _CSR_Temple:
@@ -5930,7 +5930,7 @@ _CSR_Sayline:
 .int 0x80635eec
 .int 0x38800000
 .int 0x3d80022b
-.int 0x618c5a28
+.int 0x618c5ab4
 .int 0x7d8903a6
 .int 0x4e800421
 .int 0x80610008
@@ -5947,7 +5947,7 @@ _CSR_Hinttext:
 .int 0x90810008
 .int 0x90610010
 .int 0x3d800243
-.int 0x618c8790
+.int 0x618c886c
 .int 0x7d8903a6
 .int 0x4e800421
 .int 0x9061000c
@@ -5971,7 +5971,7 @@ _CSR_Hinttext:
 .int 0x41820018
 .int 0x38800000
 .int 0x3d80022b
-.int 0x618c5a28
+.int 0x618c5ab4
 .int 0x7d8903a6
 .int 0x4e800421
 .int 0x48000005
@@ -5993,7 +5993,7 @@ _CSR_Hinttext:
 .int 0x3884e338
 .int 0x80610010
 .int 0x3d800243
-.int 0x618c8790
+.int 0x618c886c
 .int 0x7d8903a6
 .int 0x4e800421
 .int 0x2c030000
@@ -6069,7 +6069,7 @@ _CSR_Choice:
 .int 0x3c60100b
 .int 0x80635f7c
 .int 0x3d80025e
-.int 0x618c50e0
+.int 0x618c51bc
 .int 0x7d8903a6
 .int 0x4e800421
 .int 0x7c7f1b78
@@ -6138,7 +6138,7 @@ _CSR_Choice:
 .int 0x3ca50001
 .int 0x90a70764
 .int 0x3d800221
-.int 0x618c2208
+.int 0x618c2294
 .int 0x7d8903a6
 .int 0x4e800421
 .int 0x80c10008
@@ -6162,13 +6162,13 @@ _CSR_Listlen:
 .int 0x7c053040
 .int 0x41820018
 .int 0x3d800243
-.int 0x618c8a24
+.int 0x618c8b00
 .int 0x7d8903a6
 .int 0x4e800421
 .int 0x4800001c
 .int 0x7ca32b78
 .int 0x3d800267
-.int 0x618cc5dc
+.int 0x618cc6b8
 .int 0x7d8903a6
 .int 0x4e800421
 .int 0x5463f87e
@@ -6218,7 +6218,7 @@ _CSR_Keyadd:
 .int 0x4082ffe4
 .int 0x386301e4
 .int 0x3d800221
-.int 0x618c0b64
+.int 0x618c0bf0
 .int 0x7d8903a6
 .int 0x4e800420
 _CSR_Robj:
@@ -6255,14 +6255,14 @@ _CSR_Robj:
 .int 0x60a5132c
 .int 0x4cc63182
 .int 0x3d800274
-.int 0x618c7a1c
+.int 0x618c7af8
 .int 0x7d8903a6
 .int 0x4e800421
 .int 0x3c60100b
 .int 0x80634730
 .int 0x38810010
 .int 0x3d800222
-.int 0x618c0ed8
+.int 0x618c0f64
 .int 0x7d8903a6
 .int 0x4e800421
 .int 0x2c0300d6
@@ -6301,7 +6301,7 @@ _CSR_Robj:
 .int 0x80010004
 .int 0x7c0803a6
 .int 0x3d80022c
-.int 0x618c7cb8
+.int 0x618c7d44
 .int 0x7d8903a6
 .int 0x7c0802a6
 .int 0x4e800420
@@ -6324,7 +6324,7 @@ _CSR_Openend:
 .int 0x80610018
 .int 0x80810014
 .int 0x3d800245
-.int 0x618c204c
+.int 0x618c2128
 .int 0x7d8903a6
 .int 0x4e800421
 .int 0x38210020
@@ -6345,7 +6345,7 @@ _CSR_Revert:
 .int 0x38a00000
 .int 0x90a10010
 .int 0x3d80021e
-.int 0x618ce62c
+.int 0x618ce6b8
 .int 0x7d8903a6
 .int 0x4e800421
 .int 0x90610018
@@ -6472,45 +6472,45 @@ _CSR_Judge:
 .int 0x4e800020
 
 ; every frame while a level or town runs: cutscene skip, item delivery
-0x022B38B0 = bla _CSR_Frame
+0x022B393C = bla _CSR_Frame
 ; a world map path is about to open
-0x02221A3C = bla _CSR_Ongf
+0x02221AC8 = bla _CSR_Ongf
 ; a Thing was picked up
-0x022C7CB4 = ba _CSR_Robj
+0x022C7D40 = ba _CSR_Robj
 ; a key item is added to the pouch
-0x022124C8 = ba _CSR_Keyadd
+0x02212554 = ba _CSR_Keyadd
 ; the title screen starts a new game
-0x024401FC = bla _CSR_Newgame
+0x024402D8 = bla _CSR_Newgame
 ; the opening movie is over
-0x0244362C = bla _CSR_Openend
+0x02443708 = bla _CSR_Openend
 ; the world map asks whether a road is open
-0x02662378 = bla _CSR_Mapnode
+0x02662454 = bla _CSR_Mapnode
 ; can Mario walk to or from a Roshambo Temple
-0x02662678 = bla _CSR_Temple
-0x02662688 = bla _CSR_Temple
-0x0264D4B0 = bla _CSR_Starevent
+0x02662754 = bla _CSR_Temple
+0x02662764 = bla _CSR_Temple
+0x0264D58C = bla _CSR_Starevent
 ; Know-It-All Toad: his script, his lines, the answer to his question
 0x0211B6E8 = bla _CSR_Script
-0x02438A00 = bla _CSR_Hinttext
-0x025E519C = bla _CSR_Choice
-0x025EC5B4 = bla _CSR_Sayline
-0x025ED070 = bla _CSR_Listlen
+0x02438ADC = bla _CSR_Hinttext
+0x025E5278 = bla _CSR_Choice
+0x025EC690 = bla _CSR_Sayline
+0x025ED14C = bla _CSR_Listlen
 ; the map and entrance a new game starts at
-0x024435F8 = bla _CSR_Beginmap
+0x024436D4 = bla _CSR_Beginmap
 ; a card slot upgrade (IC_PANEL_CASE) raises the cards per turn
-0x022C7480 = bla _CSR_Case
-0x02443618 = bla _CSR_Link
+0x022C750C = bla _CSR_Case
+0x024436F4 = bla _CSR_Link
 ; IsCourseCleared, where it decides whether - leaves the level
-0x0229C4F0 = bla _CSR_Leave11
-0x022A590C = bla _CSR_Leave0
-0x0241D168 = bla _CSR_Leave0
-0x02571BBC = bla _CSR_Leave9
-0x0241D148 = bla _CSR_Leavewm
+0x0229C57C = bla _CSR_Leave11
+0x022A5998 = bla _CSR_Leave0
+0x0241D244 = bla _CSR_Leave0
+0x02571C98 = bla _CSR_Leave9
+0x0241D224 = bla _CSR_Leavewm
 ; while the opening movie plays
-0x02443150 = bla _CSR_Movie
+0x0244322C = bla _CSR_Movie
 ; "back to the last save" after a game over
-0x0245727C = bla _CSR_Revert
+0x02457358 = bla _CSR_Revert
 ; the GamePad update stores the held buttons: count A presses for fleeing
-0x0243B87C = bla _CSR_Pad
+0x0243B958 = bla _CSR_Pad
 ; JudgeEscapeSuccess compares its roll with the chance: mashing A raises the chance
 0x0213224C = bla _CSR_Judge

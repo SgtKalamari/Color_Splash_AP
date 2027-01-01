@@ -31,7 +31,9 @@ Saves that were not started with the randomizer keep normal progression.
 - **Rescuesanity**: each Toad of the five Rescue Squads, 63 checks. Blue 11 to 16 and Red 3 to 32 count as one check each,
   because the game stores them as one.
 - **Ability Lock**: Jump, Hammer, Paint and Cutout do nothing outside battles until you receive them. First visits to levels
-  and parts of town become checks, so there is always something to do. It starts after the Port Prisma opening.
+  and parts of town become checks, so there is always something to do (**First Visit Checks**, on by default). It starts
+  after the Port Prisma opening. **Starting Abilities** lets you start with some of them. Without First Visit Checks
+  you start with as many abilities as it takes to have a few checks open, which for now is usually all four.
 
 Some of these checks never hold anything required: hidden coins, coin blocks, and everything in Port Prisma, Plum Park,
 Vortex Island, Lighthouse Island, Fortune Island and Black Bowser's Castle, because those places change during the story.

@@ -192,7 +192,7 @@ def build(wua: str, seed: str, categories: list[str]) -> tuple[dict[str, bytes],
         for i in used:
             data, heads[i] = lz_decompress(z.read(root + FLD + names[i] + ".lz"))
             if len(data) != table["sizes"][i]:
-                raise ValueError("this is a different version of the game (US, no update needed)")
+                raise ValueError("this is a different version of the game (EU, no update needed)")
             elfs[i], before[i] = Elf(data), data
     finally:
         z.close()

@@ -100,9 +100,23 @@ class Paintsanity(Toggle):
 
 class AbilityLock(Toggle):
     """Jump, Hammer, Paint and Cutout are locked in levels and towns until you find them as items. Battles are not affected.
-    Adds a check for the first visit to each level and to four parts of Port Prisma, because those need no ability.
-    At least two extra starting paths are opened, connected to Ruddy Road or Port Prisma."""
+    Adds a check for the first visit to each level and to four parts of Port Prisma, because those need no ability
+    (see First Visit Checks). At least two extra starting paths are opened, connected to Ruddy Road or Port Prisma."""
     display_name = "Ability Lock"
+
+
+class FirstVisitChecks(DefaultOnToggle):
+    """With the Ability Lock: a check for the first visit to each level and to four parts of Port Prisma.
+    Off: no visit checks. You start with the abilities from Starting Abilities, and more until a few checks are open
+    at the start. The logic does not know yet which check needs which ability, so that is usually all four for now."""
+    display_name = "First Visit Checks"
+
+
+class StartingAbilities(OptionSet):
+    """With the Ability Lock: start with these abilities. They are taken out of the item pool.
+    Choose from Jump, Hammer, Paint and Cutout."""
+    display_name = "Starting Abilities"
+    valid_keys = frozenset(["Jump", "Hammer", "Paint", "Cutout"])
 
 
 class Thingsanity(DefaultOnToggle):
@@ -280,6 +294,8 @@ class ColorSplashOptions(PerGameCommonOptions):
     paintsanity: Paintsanity
     rescuesanity: Rescuesanity
     ability_lock: AbilityLock
+    first_visit_checks: FirstVisitChecks
+    starting_abilities: StartingAbilities
     roshambo_medallions: RoshamboMedallions
     wizard_always_present: WizardAlwaysPresent
     wizardsanity: Wizardsanity
@@ -295,7 +311,7 @@ option_groups = [
     OptionGroup("Quality of Life", [CutsceneSkip, SkipOpening, LeaveLevelAnytime, IngameMessages, WorldMapCheckCount]),
     OptionGroup("Start", [RandomStartLocation, StartingHP]),
     OptionGroup("Card Slots", [CardSlotShuffle, StartingCardSlots, MaxCardSlots]),
-    OptionGroup("Checks", [Thingsanity, KeyItemShuffle, Coinsanity, Paintsanity, Rescuesanity, AbilityLock]),
+    OptionGroup("Checks", [Thingsanity, KeyItemShuffle, Coinsanity, Paintsanity, Rescuesanity, AbilityLock, FirstVisitChecks, StartingAbilities]),
     OptionGroup("Roshambo", [RoshamboMedallions, WizardAlwaysPresent, Wizardsanity]),
     OptionGroup("Hints", [HintPrice, ProgressionHintPrice]),
     OptionGroup("Filler and Traps", [JokeFillerPercentage, TrapPercentage, TrapDamage]),

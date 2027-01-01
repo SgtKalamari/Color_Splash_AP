@@ -352,15 +352,27 @@ def level_needs(level: str) -> tuple[set[str], set[str]]:
     return things, levels
 
 
-def free_checks(reached: set[str], ability_lock: bool, key_items: bool = False) -> int:
-    """Checks in these levels that need no item at all (sanity checks not counted). With the ability lock: the visits.
+def needed_abilities(name: str, level: str, things: Collection[str], levels: Collection[str]) -> tuple[str, ...]:
+    """With the ability lock: the abilities the logic asks of a check (as world.abilities_for, with the proven ones)."""
+    if name in PROVEN_ABILITIES:
+        return tuple(PROVEN_ABILITIES[name])
+    cutout = things or level in CUTOUT_LEVELS or set(levels) & CUTOUT_LEVELS
+    return tuple(ABILITIES if cutout else ABILITIES[:3])
+
+
+def free_checks(reached: set[str], ability_lock: bool, key_items: bool = False, visits: bool = True,
+                abilities: Collection[str] = ()) -> int:
+    """Checks in these levels that need no item at all (sanity checks not counted). With the ability lock: the visits,
+    or without visit checks, the checks that need only the abilities you start with.
     With Key Item Shuffle the levels whose checks wait for their key items do not count."""
-    if ability_lock:
+    if ability_lock and visits:
         return sum(1 for n, (lv, _) in VISITS.items() if lv in reached and n not in UNCERTAIN_VISITS)
     count = 0
     for name, level in LOCATION_LEVEL.items():
         things, levels = REQUIRES.get(name, ((), ()))
         if key_items_for({level, *levels}, name, None if key_items else [SPIKE]):
+            continue
+        if ability_lock and not set(needed_abilities(name, level, things, levels)) <= set(abilities):
             continue
         count += (level in reached and not things and set(levels) <= reached and name not in UNCERTAIN
                   and name not in STAR_NEEDS)

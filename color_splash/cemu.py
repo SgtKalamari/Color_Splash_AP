@@ -10,13 +10,13 @@ from pathlib import Path
 from typing import Any
 
 PACK = "ColorSplashArchipelago"
-SAVES = "ColorSplashSaves"
+SAVES = "ColorSplashSaves_EU"  # the store of the 0.9.32 and older versions, ColorSplashSaves, is left alone
 NORMAL_SAVE = "normal"
 OTHER_PACKS = re.compile(r"graphicPacks[/\\](ColorSplashRandomizer_[^/\\]+|ColorSplash_QoL_Archipelago)[/\\]rules\.txt$", re.I)
 SHUFFLES = {"shuffle_pickups": "pickups", "shuffle_block_cards": "blocks",
             "shuffle_paint_spot_cards": "whitespots", "shuffle_reward_cards": "rewards"}
 RULES = """[Definition]
-titleIds = 000500001F600900,000500001F600A00,000500001F600B00,0005001010060000
+titleIds = 000500001F600B00
 name = Archipelago
 path = "Paper Mario: Color Splash/Mods/Archipelago"
 description = Installed by the Archipelago client for {who}. Saves that were not started with this seed are not changed.
@@ -132,6 +132,24 @@ def enable_pack(folder: Path) -> list[str]:
     return off
 
 
+TITLE = "1f600b00"  # low half of the title ID of the EU (PAL) version, the one this randomizer is made for
+
+
+def game_title(wua: str) -> str | None:
+    """The low half of the title ID of the game in the .wua (from its code/app.xml), or None when it can't be read."""
+    from .shuffle import ZArchive
+    try:
+        z = ZArchive(wua)
+        try:
+            app = next((p for p in z.files if p.endswith("code/app.xml")), None)
+            m = re.search(rb"<title_id[^>]*>([0-9A-Fa-f]{16})<", z.read(app)) if app else None
+        finally:
+            z.close()
+    except (OSError, ValueError, KeyError):
+        return None
+    return m[1].decode().lower()[8:] if m else None
+
+
 def save_folder(folder: Path) -> Path:
     """Where Cemu keeps this game's one and only save."""
     mlc = folder / "mlc01"
@@ -141,7 +159,7 @@ def save_folder(folder: Path) -> Path:
             mlc = Path(custom)
     except (OSError, ET.ParseError):
         pass
-    return mlc / "usr" / "save" / "00050000" / "1f600a00" / "user"
+    return mlc / "usr" / "save" / "00050000" / TITLE / "user"
 
 
 def _has_files(path: Path) -> bool:

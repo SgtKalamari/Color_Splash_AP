@@ -744,6 +744,11 @@ async def set_up_game(ctx: ColorSplashContext, force: bool = False) -> None:
         folder = cemu.user_folder(exe)
         logger.info(f"Setting up Cemu for {ctx.patch.player_name} ...")
         has_save = None
+        title = await asyncio.to_thread(cemu.game_title, game)
+        if title != cemu.TITLE:
+            logger.error(f"{game} is not the EU (PAL) version of Paper Mario: Color Splash, which this randomizer is "
+                         "made for. Set game_file under color_splash_options in host.yaml to your EU .wua, then use /start.")
+            return
         if config.separate_saves:
             has_save, put_away = await asyncio.to_thread(cemu.switch_save, folder, f"seed_{key:08x}")
             ctx.own_save = has_save

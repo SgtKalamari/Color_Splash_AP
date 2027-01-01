@@ -14,7 +14,8 @@ from .patch import SUFFIX, ColorSplashContainer
 
 
 # What options that did not exist yet mean for a seed from an older version.
-OLD_SEEDS = {"goal": 0, "roshambo_medallions": 0, "card_slot_shuffle": 0, "wizardsanity": 1, "key_item_shuffle": 0}
+OLD_SEEDS = {"goal": 0, "roshambo_medallions": 0, "card_slot_shuffle": 0, "wizardsanity": 1, "key_item_shuffle": 0,
+             "first_visit_checks": 1}
 
 
 class ColorSplashItem(Item):
@@ -32,8 +33,8 @@ class ColorSplashSettings(settings.Group):
         description = "Cemu.exe"
 
     class GameFile(settings.UserFilePath):
-        """Your own US copy of Paper Mario: Color Splash as a .wua file. It is only read, never changed."""
-        description = "Paper Mario: Color Splash (US) .wua file"
+        """Your own EU (PAL) copy of Paper Mario: Color Splash as a .wua file. It is only read, never changed."""
+        description = "Paper Mario: Color Splash (EU) .wua file"
 
     class AutoStart(settings.Bool):
         """Start the game in Cemu when a patch file is opened."""
@@ -42,7 +43,7 @@ class ColorSplashSettings(settings.Group):
         """The game has only one save. Keep one per seed and swap them when a patch file is opened."""
 
     cemu_path: CemuPath = CemuPath("Cemu.exe")
-    game_file: GameFile = GameFile("Paper Mario - Color Splash (USA).wua")
+    game_file: GameFile = GameFile("PAPER MARIO Color Splash (EU).wua")
     auto_start: AutoStart | bool = True
     separate_saves: SeparateSaves | bool = True
 
@@ -116,14 +117,18 @@ class ColorSplashWorld(World):
         already = {i.name for i in self.multiworld.precollected_items[self.player]}
         names = [n for n in names if n not in already]
         count = self.options.extra_starting_paths.value
+        lock, visits = bool(self.options.ability_lock), bool(self.options.first_visit_checks)
+        self.start_abilities = [a for a in data.ABILITIES if lock and (a in self.options.starting_abilities or a in already)]
         # With the ability lock, visits are all you can do at first. Away from Port Prisma, one level alone is too little.
         # Either way, open two roads to levels you can really get to.
         if self.options.ability_lock or self.start_level != "TN":
             reached = {"TN", "R1"} if self.start_level in ("TN", "R1") else {self.start_level}
             count = max(count, 2)
-            # away from Port Prisma: more roads until the levels in reach hold a few checks that need nothing
+            # away from Port Prisma: more roads until the levels in reach hold a few checks that need nothing (without
+            # visit checks: nothing but abilities, which are added below)
             enough = (lambda: True) if self.start_level == "TN" else (
-                lambda: data.free_checks(reached, bool(self.options.ability_lock), bool(self.options.key_item_shuffle)) >= 6 or len(self.start_paths) >= 5)
+                lambda: data.free_checks(reached, lock, bool(self.options.key_item_shuffle), visits, data.ABILITIES) >= 6
+                or len(self.start_paths) >= 5)
             while len(self.start_paths) < 2 or not enough():
                 a, b = self.random.choice([p for p in data.PATHS if (p[0] in reached) != (p[1] in reached)])
                 reached |= {a, b}
@@ -133,12 +138,12 @@ class ColorSplashWorld(World):
                 elif data.path_item(a, b) not in already:
                     break
         self.start_paths += self.random.sample(names, max(0, min(count - len(self.start_paths), len(names))))
-        if self.start_level == "TN" and not self.options.ability_lock and not real:
+        if self.start_level == "TN" and not (lock and visits) and not real:
             # From 0.9.18 two of Ruddy Road's checks wait for the Violet Rescue Squad, which left very few places for the
             # first items: about one seed in 80 failed. Open up to three more roads next to the start until enough is free.
             for _ in range(3):
                 reached = self.reached_from({"TN", "R1"})
-                if data.free_checks(reached, False, bool(self.options.key_item_shuffle)) >= 6:
+                if data.free_checks(reached, lock, bool(self.options.key_item_shuffle), visits, data.ABILITIES) >= 6:
                     break
                 roads = [p for p in data.PATHS if (p[0] in reached) != (p[1] in reached) and data.path_item(*p) in names]
                 if not roads:
@@ -146,7 +151,18 @@ class ColorSplashWorld(World):
                 road = data.path_item(*self.random.choice(roads))
                 self.start_paths.append(road)
                 names.remove(road)
-        for name in self.start_paths:
+        if lock and not visits:
+            # No visit checks: the first checks need abilities, so start with more of them until a few checks are open
+            reached = self.reached_from({"TN", "R1"} if self.start_level in ("TN", "R1") else {self.start_level})
+            free = lambda extra=(): data.free_checks(reached, True, bool(self.options.key_item_shuffle), False,
+                                                     [*self.start_abilities, *extra])
+            missing = [a for a in data.ABILITIES if a not in self.start_abilities]
+            self.random.shuffle(missing)
+            while missing and free() < 6:  # the one that opens the most checks, or else any
+                best = max(missing, key=lambda a: max(free([a]), max((free([a, b]) for b in missing if b != a), default=0)))
+                self.start_abilities.append(best)
+                missing.remove(best)
+        for name in self.start_paths + [a for a in self.start_abilities if a not in already]:
             self.push_precollected(self.create_item(name))
         if self.options.start_with_plunger and "Plunger" not in already:
             self.push_precollected(self.create_item("Plunger"))
@@ -215,7 +231,7 @@ class ColorSplashWorld(World):
         if opts.card_slot_shuffle:  # story moments whose exact conditions are not known: never anything required there
             for name, level in data.CARD_CASES.items():
                 self.add_location(name, regions[level], False)
-        if opts.ability_lock:
+        if opts.ability_lock and opts.first_visit_checks:
             for name, (level, _) in data.VISITS.items():
                 self.add_location(name, regions[level], name not in data.UNCERTAIN_VISITS)
         regions["TN"].connect(regions["R1"])
@@ -430,7 +446,7 @@ class ColorSplashWorld(World):
                                     "big_paint_stars_needed", "roshambo_medallions", "wizard_always_present", "wizardsanity",
                                     "trap_damage", "leave_level_anytime", "random_start_location",
                                     "card_slot_shuffle", "starting_card_slots", "max_card_slots", "key_item_shuffle", "starting_hp",
-                                    "ingame_messages", "world_map_check_count")
+                                    "ingame_messages", "world_map_check_count", "first_visit_checks")
         if self.options.coinsanity:
             opts["shuffle_pickups"] = 0
         opts["start_level"] = self.start_level

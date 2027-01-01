@@ -1,7 +1,7 @@
 # Paper Mario: Color Splash setup
 
 ## You need
-- Windows, Cemu 2.x and your own US copy of the game as a `.wua` file (no update needed)
+- Windows, Cemu 2.x and your own EU (PAL) copy of the game as a `.wua` file (no update needed)
 - Archipelago 0.6.4 or newer and `color_splash.apworld`
 
 ## Install once
