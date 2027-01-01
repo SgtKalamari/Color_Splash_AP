@@ -7,7 +7,7 @@ World map roads, Things, Big Paint Stars and many optional checks are shuffled a
 other players. The randomizer is a Cemu graphic pack, made fresh for each seed, plus a client that talks to the
 running game.
 
-> **Status: prototype (0.9.34).** World map roads, items, Toad hints, card slots, random starts and many levels
+> **Status: prototype (0.9.35).** World map roads, items, Toad hints, card slots, random starts and many levels
 > have been played in the real game. A full run has so far only been finished in a simulated game, and some options
 > are only tested that way (see [Known issues](#known-issues)). Bug reports are welcome.
 
