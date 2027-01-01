@@ -2,6 +2,12 @@
 
 Seeds are made for one version. After an update that changes generation, make a new seed.
 
+## 0.9.33
+- `starting_abilities`: with the ability lock, start with any of Jump, Hammer, Paint and Cutout.
+- `first_visit_checks` (on by default): with the ability lock, the first visits to levels and parts of Port Prisma are
+  checks. Off: no visit checks, and you start with as many abilities as it takes to have a few checks open. The logic
+  does not know yet which check needs which ability, so for now that is usually all four.
+  
 ## 0.9.32
 - Fleeing was too easy: each recent A press now adds 2 points to the escape chance instead of 6. Up to 47 recent
   presses count (was 20), so the cap of about 95 % can still be reached, but it takes far more mashing.
